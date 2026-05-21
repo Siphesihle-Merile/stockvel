@@ -1,4 +1,4 @@
-const db = require("../firebase/admin");
+const { db } = require("../firebase/admin");
 
 const createGroup = async (req, res) => {
   try {
@@ -321,21 +321,23 @@ const getGroupAnnouncements = async (req, res) => {
 const getGroupMeetings = async (req, res) => {
   try {
     const { groupId } = req.params;
-    const{status} = req.query;
+    const { status } = req.query;
 
-    if(!groupId){
-      return res.status(400).json({error:"Group ID is required"});
+    if (!groupId) {
+      return res.status(400).json({ error: "Group ID is required" });
     }
 
     const groupRef = db.collection("groups").doc(groupId);
     const groupDoc = await groupRef.get();
-    if(!groupDoc.exists){
-      return res.status(404).json({error:"Group not found"});
+    if (!groupDoc.exists) {
+      return res.status(404).json({ error: "Group not found" });
     }
 
-    let meetingsQuery = db.collection("meetings").where("groupId", "==", groupId);
+    let meetingsQuery = db
+      .collection("meetings")
+      .where("groupId", "==", groupId);
 
-    if(status){
+    if (status) {
       meetingsQuery = meetingsQuery.where("status", "==", status);
     }
 
@@ -353,9 +355,9 @@ const getGroupMeetings = async (req, res) => {
     });
     meetings.sort((a, b) => new Date(a.date) - new Date(b.date));
     res.status(200).json(meetings);
-  }catch (error) {
+  } catch (error) {
     console.error("getGroupMeetings error:", error);
-    res.status(500).json({error:"Failed to fetch meetings"});
+    res.status(500).json({ error: "Failed to fetch meetings" });
   }
 };
 
@@ -363,7 +365,9 @@ const getMeetingById = async (req, res) => {
   try {
     const { groupId, meetingId } = req.params;
     if (!groupId || !meetingId) {
-      return res.status(400).json({ error: "Group ID and Meeting ID are required" });
+      return res
+        .status(400)
+        .json({ error: "Group ID and Meeting ID are required" });
     }
 
     const meetingRef = db.collection("meetings").doc(meetingId);
@@ -376,7 +380,9 @@ const getMeetingById = async (req, res) => {
     const meetingData = meetingDoc.data();
 
     if (meetingData.groupId !== groupId) {
-      return res.status(400).json({ error: "Meeting does not belong to the specified group" });
+      return res
+        .status(400)
+        .json({ error: "Meeting does not belong to the specified group" });
     }
 
     const meeting = {
@@ -394,7 +400,6 @@ const getMeetingById = async (req, res) => {
   }
 };
 
-    
 module.exports = {
   createGroup,
   getGroups,
