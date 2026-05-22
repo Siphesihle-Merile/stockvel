@@ -1,4 +1,4 @@
-const { db } = require("../firebase/admin");
+const  db  = require("../firebase/admin");
 
 const createGroup = async (req, res) => {
   try {
